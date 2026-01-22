@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Recipes</title>
+</head>
+<body>
+
+<h2>Recipe List</h2>
+
+<table border="1" cellpadding="8">
+    <tr>
+        <th>Title</th>
+        <th>Cuisine</th>
+        <th>Rating</th>
+    </tr>
+    <tbody id="data"></tbody>
+</table>
+
+<br>
+
+<button onclick="prevPage()">Previous</button>
+<span id="page">Page 1</span>
+<button onclick="nextPage()">Next</button>
+
+<script>
+    let page = 1;
+    let limit = 10;
+
+    function loadData() {
+        fetch(`/api/recipes?page=${page}&limit=${limit}`)
+            .then(res => res.json())
+            .then(result => {
+                const tbody = document.getElementById("data");
+                tbody.innerHTML = "";
+
+                result.data.forEach(r => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${r.title}</td>
+                            <td>${r.cuisine}</td>
+                            <td>${r.rating}</td>
+                        </tr>
+                    `;
+                });
+
+                document.getElementById("page").innerText = "Page " + page;
+            });
+    }
+
+    function nextPage() {
+        page++;
+        loadData();
+    }
+
+    function prevPage() {
+        if (page > 1) {
+            page--;
+            loadData();
+        }
+    }
+
+    loadData();
+</script>
+
+</body>
+</html>
